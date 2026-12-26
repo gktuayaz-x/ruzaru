@@ -246,7 +246,7 @@ function homeView(){
     <a class="feature-card" href="#avatar"><strong>Your avatar</strong><p>Collect items and make your blocky character your own.</p></a>
     <a class="feature-card" href="#catalog"><strong>Catalog</strong><p>Explore hats, clothes, and gear in the demo catalog.</p></a>
   </section>
-  <p class="project-note">Ruzaru is an independent revival project. This website is a front-end preview; accounts, multiplayer, and game launching are not connected here.</p>`;
+  <p class="project-note">Ruzaru is an independent revival project. This website is an early preview; the browser game is an early local prototype.</p>`;
 }
 function aboutView(){
   return `<h1>About Ruzaru</h1>
@@ -262,10 +262,10 @@ function detailView(id){
   const g = games.find(x=>x.id===id);
   if (!g) return `<h1>Game not found</h1><a href="#games">Back to Games</a>`;
   const servers = Array.from({length:Math.min(4,Math.ceil(g.playing/g.max))},(_,n)=>
-   `<div class="card line"><span>Server ${n+1}: ${Math.min(g.max,g.playing-n*g.max)} of ${g.max} players</span><button class="btn" data-launch>Join</button></div>`).join('');
+   `<div class="card line"><span>Local room ${n+1}: prototype server</span><a class="btn" href="/game.html?game=${g.id}">Join</a></div>`).join('');
   return `<div class="detail">${thumb(g)}<div><h1>${esc(g.title)}</h1>By <a href="#profile">${esc(g.creator)}</a>
-   <button class="rbx-btn-primary-lg" data-launch>Play</button>
-   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. Play opens the installed client; joining a Ruzaru game is not available yet.</div></div></div>
+   <a class="rbx-btn-primary-lg" href="/game.html?game=${g.id}">Play in browser</a>
+   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. The browser game is an early local prototype.</div></div></div>
    <p>${["About","Servers"].map(t=>`<button class="tab ${t===sub?'on':''}" data-sub="${t}">${t}</button>`).join('')}</p>
    ${sub==="Servers" ? servers : `<div class="card"><p>${esc(g.desc)}</p><hr color="#E3E3E3"><div class="stats">${[["Playing",g.playing],["Created",g.created],["Updated",g.updated],["Max Players",g.max],["Genre",g.genre]].map(([k,v])=>`<div><div class="muted">${k}</div>${v}</div>`).join('')}</div></div>`}`;
 }

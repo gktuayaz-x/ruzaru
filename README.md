@@ -1,19 +1,14 @@
 # Ruzaru
 
-Ruzaru is a community revival project inspired by the classic Roblox era. This repository contains a static front-end website with a home page, game browser, demo catalog, avatar customization, local demo login, profile, notifications, and responsive navigation.
+Ruzaru is an independent classic-era-inspired project. It includes a static-style community site and an early browser-game prototype with a small local Node.js API.
 
-## Run locally
+## Run the browser game locally
 
-Open `index.html` in a browser, or serve this directory with any static file server.
+1. Install Node.js 14.17 or newer. On Windows 8, use Node.js 14.21.3 x64; Windows 8.1 may be required.
+2. In this folder, run `npm start`.
+3. Open `http://127.0.0.1:3000`, select a game, then choose **Play in browser**.
+4. To try the same local room with another player, open the game page in another browser tab and join with a different name.
 
-## Windows client launcher
+Run `npm test` for the backend checks. The prototype keeps player sessions in memory and clears idle players; game data is lost when the server stops. The server binds to localhost by default and is not exposed to the internet. GitHub Pages can serve the site files, but cannot host this API; public multiplayer requires deploying the backend to a separate server.
 
-The website can ask the locally installed Ruzaru Launcher to open `RobloxPlayerBeta.exe` through the `ruzaru://open` protocol. It does not pass arguments to the client or join a game. The site's games are demo data; there is no Ruzaru game server or backend connection.
-
-For the easiest setup, download `RuzaruLauncher-win-x64.zip` from the repository's Releases page, extract it, and double-click `RuzaruLauncher.exe`. It installs itself for the current Windows user, registers `ruzaru://open`, and asks you to choose `RobloxPlayerBeta.exe`. After that, use a game's **Play** button, then **Open Roblox client**.
-
-To build from source instead, install the .NET 10 SDK, open PowerShell in `launcher`, and run `.\Install.ps1`.
-
-The launcher is self-contained and x64. It installs under `%LOCALAPPDATA%\Programs\RuzaruLauncher`, registers the protocol for the current Windows user without administrator access, and saves the selected client path under `%LOCALAPPDATA%\Ruzaru`.
-
-Accounts, multiplayer, payments, and joining Ruzaru games are not connected to backend services. Ruzaru is an independent project and is not affiliated with Roblox Corporation.
+The existing Roblox client launcher is separate from this browser prototype and does not connect players to Ruzaru games. Ruzaru is not affiliated with Roblox Corporation.

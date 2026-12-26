@@ -1,0 +1,13 @@
+{
+  "name": "ruzaru",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Ruzaru website and local browser-game prototype",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node server.test.mjs"
+  },
+  "engines": {
+    "node": ">=14.17"
+  }
+}
