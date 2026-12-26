@@ -1,3 +1,9 @@
 launcher/bin/
 launcher/obj/
 launcher/publish/
+godot/.import/
+godot/.mono/
+godot/.godot/
+godot/export.cfg
+godot/*.import
+godot/build/
