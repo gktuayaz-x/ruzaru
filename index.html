@@ -129,7 +129,9 @@ dialog{border:1px solid var(--line);border-radius:3px}
 </dialog>
 <dialog id="launcher" class="launcher-dialog">
   <h2>Ruzaru launcher</h2>
-  <p>Game launching is not connected in this website preview yet. The game browser and avatar tools are demo features.</p>
+  <p>Open the Roblox client installed on this computer. This does not join a game; Ruzaru's game servers are not connected yet.</p>
+  <p><a class="btn" href="ruzaru://open">Open Roblox client</a></p>
+  <p class="muted">Requires the Ruzaru Windows launcher. The first time, choose your RobloxPlayerBeta.exe file.</p>
   <button class="btn" data-close-launcher>Got it</button>
 </dialog>
 <dialog id="account-dialog" class="account-dialog">
@@ -263,7 +265,7 @@ function detailView(id){
    `<div class="card line"><span>Server ${n+1}: ${Math.min(g.max,g.playing-n*g.max)} of ${g.max} players</span><button class="btn" data-launch>Join</button></div>`).join('');
   return `<div class="detail">${thumb(g)}<div><h1>${esc(g.title)}</h1>By <a href="#profile">${esc(g.creator)}</a>
    <button class="rbx-btn-primary-lg" data-launch>Play</button>
-   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. Game launching is not connected in this preview.</div></div></div>
+   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. Play opens the installed client; joining a Ruzaru game is not available yet.</div></div></div>
    <p>${["About","Servers"].map(t=>`<button class="tab ${t===sub?'on':''}" data-sub="${t}">${t}</button>`).join('')}</p>
    ${sub==="Servers" ? servers : `<div class="card"><p>${esc(g.desc)}</p><hr color="#E3E3E3"><div class="stats">${[["Playing",g.playing],["Created",g.created],["Updated",g.updated],["Max Players",g.max],["Genre",g.genre]].map(([k,v])=>`<div><div class="muted">${k}</div>${v}</div>`).join('')}</div></div>`}`;
 }
