@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Win32;
 using System.Windows.Forms;
 
 namespace Ruzaru.Launcher;
@@ -12,6 +13,12 @@ internal static class Program
     {
         try
         {
+            if (args.Length == 0)
+            {
+                Install();
+                return;
+            }
+
             if (!IsOpenClientRequest(args))
             {
                 throw new InvalidOperationException("This launcher only accepts the ruzaru://open request.");
@@ -38,6 +45,52 @@ internal static class Program
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Error);
         }
+    }
+
+    private static void Install()
+    {
+        var sourcePath = Environment.ProcessPath
+            ?? throw new InvalidOperationException("Could not locate the launcher executable.");
+        var installDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs",
+            "RuzaruLauncher");
+        var installPath = Path.Combine(installDirectory, "RuzaruLauncher.exe");
+
+        Directory.CreateDirectory(installDirectory);
+        if (!Path.GetFullPath(sourcePath).Equals(installPath, StringComparison.OrdinalIgnoreCase))
+        {
+            File.Copy(sourcePath, installPath, true);
+        }
+
+        RegisterProtocol(installPath);
+        var clientPath = GetClientPath();
+        MessageBox.Show(
+            clientPath is null
+                ? "Ruzaru Launcher was installed. You can choose RobloxPlayerBeta.exe the next time you open it."
+                : "Ruzaru Launcher is installed and ready.",
+            "Ruzaru Launcher",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+    }
+
+    private static void RegisterProtocol(string launcherPath)
+    {
+        using var protocolKey = Registry.CurrentUser.CreateSubKey(@"Software\Classes\ruzaru");
+        if (protocolKey is null)
+        {
+            throw new InvalidOperationException("Could not register the ruzaru:// link for this Windows user.");
+        }
+
+        protocolKey.SetValue("", "URL:Ruzaru Protocol");
+        protocolKey.SetValue("URL Protocol", "");
+        using var commandKey = protocolKey.CreateSubKey(@"shell\open\command");
+        if (commandKey is null)
+        {
+            throw new InvalidOperationException("Could not register the ruzaru:// link for this Windows user.");
+        }
+
+        commandKey.SetValue("", $"\"{launcherPath}\" \"%1\"");
     }
 
     private static bool IsOpenClientRequest(string[] args)

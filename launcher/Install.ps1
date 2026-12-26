@@ -9,6 +9,7 @@ dotnet publish $projectPath `
     --runtime win-x64 `
     --self-contained true `
     -p:PublishSingleFile=true `
+    -p:EnableCompressionInSingleFile=true `
     --output $publishPath
 
 if ($LASTEXITCODE -ne 0) {

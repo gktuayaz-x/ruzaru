@@ -10,12 +10,10 @@ Open `index.html` in a browser, or serve this directory with any static file ser
 
 The website can ask the locally installed Ruzaru Launcher to open `RobloxPlayerBeta.exe` through the `ruzaru://open` protocol. It does not pass arguments to the client or join a game. The site's games are demo data; there is no Ruzaru game server or backend connection.
 
-To build and install the launcher on Windows:
+For the easiest setup, download `RuzaruLauncher-win-x64.zip` from the repository's Releases page, extract it, and double-click `RuzaruLauncher.exe`. It installs itself for the current Windows user, registers `ruzaru://open`, and asks you to choose `RobloxPlayerBeta.exe`. After that, use a game's **Play** button, then **Open Roblox client**.
 
-1. Install the .NET 10 SDK.
-2. Open PowerShell in `launcher` and run `.\Install.ps1`.
-3. In Ruzaru, select a game's **Play** button, then **Open Roblox client**. On the first launch, choose the correct `RobloxPlayerBeta.exe`.
+To build from source instead, install the .NET 10 SDK, open PowerShell in `launcher`, and run `.\Install.ps1`.
 
-The installer publishes a self-contained x64 launcher under `%LOCALAPPDATA%\Programs\RuzaruLauncher` and registers the protocol for the current Windows user. No administrator access is required. The selected client path is saved under `%LOCALAPPDATA%\Ruzaru`.
+The launcher is self-contained and x64. It installs under `%LOCALAPPDATA%\Programs\RuzaruLauncher`, registers the protocol for the current Windows user without administrator access, and saves the selected client path under `%LOCALAPPDATA%\Ruzaru`.
 
 Accounts, multiplayer, payments, and joining Ruzaru games are not connected to backend services. Ruzaru is an independent project and is not affiliated with Roblox Corporation.
