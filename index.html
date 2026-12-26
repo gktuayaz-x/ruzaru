@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ruzaru</title>
+<meta name="description" content="Ruzaru is a community revival project inspired by the classic Roblox era. Explore games, customize your avatar, and browse the catalog.">
+<meta name="theme-color" content="#0074BD">
+<title>Ruzaru — A Classic Roblox Revival</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 86 86%22><path d=%22M0 0H64L86 22V86H0Z%22 fill=%22%23F28C28%22/><path transform=%22translate(18 9)%22 d=%22M0 0H38L50 12V32L41 40L52 70H34L25 45H16V70H0ZM16 15V31H34V15Z%22 fill=%22%23fff%22 fill-rule=%22evenodd%22/></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#0074BD;--bright:#00A2FF;--green:#02B757;--red:#E2231A;--text:#343434;--line:#E3E3E3;--nav:#0074BD}
 body.t2016{--nav:#232527}
 *{box-sizing:border-box}
-body{margin:0;background:#F2F2F2;color:var(--text);font:400 14px/1.35 "Source Sans 3","Helvetica Neue",Arial,sans-serif}
+body{margin:0;background:#F2F2F2;color:var(--text);font:400 14px/1.35 "Helvetica Neue",Arial,sans-serif}
 a{color:var(--blue);text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
-h1{font:300 32px/1.2 "Source Sans 3",Arial;margin:16px 0 8px}h2{font-weight:300;font-size:22px;margin:0}
+h1{font:300 32px/1.2 "Helvetica Neue",Arial,sans-serif;margin:16px 0 8px}h2{font-weight:300;font-size:22px;margin:0}
 button,input{font:inherit}:focus-visible{outline:2px solid #F5CD2F}
 .nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;background:var(--nav);color:#fff;flex-wrap:wrap}
 .nav a,.nav button{color:#fff;background:none;border:0;cursor:pointer;font-weight:600;font-size:15px;padding:9px 10px}
@@ -51,15 +52,37 @@ main{flex:1;min-width:0;max-width:994px;margin:0 auto;padding:0 12px 40px}
 .avatar{width:120px;height:170px;margin:auto;position:relative}.avatar div{position:absolute;border:1px solid #0003}
 dialog{border:1px solid var(--line);border-radius:3px}
 @media(max-width:700px){.side{width:130px}.detail{grid-template-columns:1fr}.shop{grid-template-columns:90px 1fr}}
-.shot{display:block;position:relative;align-self:start}.shot .thumb{display:block}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot{display:block;position:relative;align-self:start}.shot .thumb{display:block}
 .side button{display:block;width:100%;text-align:left;padding:6px 12px;border:0;background:none;color:var(--text);font-size:15px;cursor:pointer}.side button:hover{color:var(--bright)}
+.home-hero{position:relative;overflow:hidden;margin:22px 0 24px;padding:clamp(28px,6vw,64px);border:1px solid #253e60;border-radius:8px;background:linear-gradient(120deg,#102440,#174b78 68%,#087eaf);color:#fff}
+.home-hero:after{content:"R";position:absolute;right:5%;top:-48px;font-size:clamp(190px,32vw,360px);font-weight:600;line-height:1;color:#ffffff0d;transform:rotate(12deg);pointer-events:none}
+.home-hero>*{position:relative;z-index:1}
+.eyebrow{margin:0 0 8px;color:#8bd5ff;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.home-hero h1{max-width:620px;margin:0 0 12px;font-size:clamp(38px,6vw,62px);font-weight:600;line-height:1.04}
+.home-hero p:not(.eyebrow){max-width:560px;color:#e3eff9;font-size:18px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-actions a{display:inline-block;padding:10px 16px;border:1px solid #ffffff80;border-radius:4px;color:#fff;font-weight:600}
+.hero-actions a:first-child{border-color:#02b757;background:#02b757}
+.hero-actions a:hover{text-decoration:none;filter:brightness(1.08)}
+.home-section{margin:24px 0}
+.home-section .head{margin:0 0 10px}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.feature-card{min-height:120px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:4px;color:var(--text);text-decoration:none}
+.feature-card:hover{box-shadow:0 1px 6px #19191940;text-decoration:none}
+.feature-card strong{display:block;margin-bottom:6px;font-size:17px}
+.feature-card p{margin:0;color:#626262}
+.project-note{padding:12px 14px;border-left:4px solid #f28c28;background:#fff8ed;color:#574326}
+.launcher-dialog{max-width:420px;padding:22px}
+.launcher-dialog h2{margin-bottom:8px}
+.launcher-dialog p{color:#626262}
+@media(max-width:700px){.home-hero{margin:14px 0;padding:24px}.home-hero:after{right:-8%;top:5px;font-size:210px}.hero-actions a{flex:1;text-align:center}}
 </style>
 </head>
 <body>
 <header class="nav">
   <button id="menu" aria-label="Toggle sidebar">☰</button>
-  <a href="#games"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" height="24" role="img" aria-label="Ruzaru" style="display:block"><path d="M0 0H64L86 22V86H0Z" fill="#F28C28"/><path transform="translate(18 9)" d="M0 0H38L50 12V32L41 40L52 70H34L25 45H16V70H0ZM16 15V31H34V15Z" fill="#fff" fill-rule="evenodd"/></svg></a>
-  <a href="#games">Games</a><a href="#catalog">Catalog</a><a href="#develop">Develop</a><a href="#forum">Forum</a>
+  <a href="#home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" height="24" role="img" aria-label="Ruzaru" style="display:block"><path d="M0 0H64L86 22V86H0Z" fill="#F28C28"/><path transform="translate(18 9)" d="M0 0H38L50 12V32L41 40L52 70H34L25 45H16V70H0ZM16 15V31H34V15Z" fill="#fff" fill-rule="evenodd"/></svg></a>
+  <a href="#home">Home</a><a href="#games">Games</a><a href="#catalog">Catalog</a><a href="#about">About</a>
   <input id="search" type="search" maxlength="50" placeholder="Search" aria-label="Search games or catalog">
   <button id="bux" title="Get Bux"></button>
   <button id="gear" title="Switch 2015/2016 theme" aria-label="Settings">Settings</button>
@@ -70,6 +93,11 @@ dialog{border:1px solid var(--line);border-radius:3px}
   <h2>Get Bux</h2><p class="muted">Pretend currency. No real payment is taken.</p>
   <button class="btn" data-add="100">+100</button> <button class="btn" data-add="500">+500</button> <button class="btn" data-add="1000">+1,000</button>
   <button class="tab" data-close>Close</button>
+</dialog>
+<dialog id="launcher" class="launcher-dialog">
+  <h2>Ruzaru launcher</h2>
+  <p>Game launching is not connected in this website preview yet. The game browser and avatar tools are demo features.</p>
+  <button class="btn" data-close-launcher>Got it</button>
 </dialog>
 <script>
 const NAME = "Ruzaru";
@@ -128,8 +156,7 @@ const art = {
 113:["#bfe6ff","18,56,45,40,f2a0a0 18,44,45,12,c4281c 90,46,48,50,f5e08a 90,34,48,12,0d69ac 160,62,20,20,287f47"]};
 const block = b => { const [x,y,w,h,c]=b.split(',').map((v,i)=>i<4?+v:'#'+v), d=9;
  return `<path d="M${x} ${y}l${d} -${d}h${w}l-${d} ${d}z" fill="${c}"/><path d="M${x} ${y}l${d} -${d}h${w}l-${d} ${d}z" fill="#fff" opacity=".3"/><path d="M${x+w} ${y}l${d} -${d}v${h}l-${d} ${d}z" fill="${c}"/><path d="M${x+w} ${y}l${d} -${d}v${h}l-${d} ${d}z" opacity=".3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`; };
-// Put your own images in thumbnails/<placeId>.png; the drawn art shows if none exists
-const thumb = g => `<span class="shot">${art2(g)}<img src="thumbnails/${g.id}.png" alt="" onerror="this.remove()"></span>`;
+const thumb = g => `<span class="shot">${art2(g)}</span>`;
 const art2 = g => { const [sky,list]=art[g.id]; return `<svg class="thumb" viewBox="0 0 200 125" role="img" aria-label="${esc(g.title)}"><rect width="200" height="125" fill="${sky}"/><path d="M0 96h200v29H0z" fill="#5b9a4c"/><path d="M0 96h200v4H0z" fill="#79b866"/>${list.split(' ').map(block).join('')}</svg>`; };
 const gameCard = g => `<a class="card game-card" href="#game-${g.id}">${thumb(g)}
  <div class="title" title="${esc(g.title)}">${esc(g.title)}</div>
@@ -153,16 +180,43 @@ function gamesView(){
   if (rows[tab]) return head + `<div class="grid">${rows[tab]().map(gameCard).join('')}</div>`;
   return head + Object.entries(rows).map(([n,f])=>`<div class="head"><h2>${n}</h2><button class="btn" data-tab="${n}">See All</button></div><div class="row">${f().map(gameCard).join('')}</div>`).join('');
 }
+function homeView(){
+  const featured = rows["Popular"]().slice(0,4);
+  return `<section class="home-hero">
+    <p class="eyebrow">A community revival project</p>
+    <h1>Welcome to Ruzaru</h1>
+    <p>Rediscover the creativity, friendships, and block-built worlds of the classic Roblox era.</p>
+    <div class="hero-actions"><a href="#games">Explore games</a><a href="#about">About the project</a></div>
+  </section>
+  <section class="home-section">
+    <div class="head"><h2>Popular places</h2><a href="#games">Browse all games →</a></div>
+    <div class="grid">${featured.map(gameCard).join('')}</div>
+  </section>
+  <section class="home-section feature-grid" aria-label="Explore Ruzaru">
+    <a class="feature-card" href="#games"><strong>Classic-inspired games</strong><p>Explore sample worlds inspired by the classic era.</p></a>
+    <a class="feature-card" href="#avatar"><strong>Your avatar</strong><p>Collect items and make your blocky character your own.</p></a>
+    <a class="feature-card" href="#catalog"><strong>Catalog</strong><p>Explore hats, clothes, and gear in the demo catalog.</p></a>
+  </section>
+  <p class="project-note">Ruzaru is an independent revival project. This website is a front-end preview; accounts, multiplayer, and game launching are not connected here.</p>`;
+}
+function aboutView(){
+  return `<h1>About Ruzaru</h1>
+    <div class="card">
+      <p>Ruzaru is a community revival project inspired by the classic Roblox era: player-made places, simple blocky avatars, and the fun of exploring together.</p>
+      <p>This site is an early front-end preview. Its games, player counts, catalog items, and currency are illustrative demo data. Accounts, multiplayer, payments, and the game launcher are not connected.</p>
+      <p>Ruzaru is an independent project and is not affiliated with Roblox Corporation.</p>
+      <a class="btn" href="#games">Explore games</a>
+    </div>`;
+}
 let sub = "About";
 function detailView(id){
   const g = games.find(x=>x.id===id);
   if (!g) return `<h1>Game not found</h1><a href="#games">Back to Games</a>`;
-  const play = `revival-client://launch?placeId=${g.id}`;
   const servers = Array.from({length:Math.min(4,Math.ceil(g.playing/g.max))},(_,n)=>
-   `<div class="card line"><span>Server ${n+1}: ${Math.min(g.max,g.playing-n*g.max)} of ${g.max} players</span><a class="btn" href="${play}">Join</a></div>`).join('');
+   `<div class="card line"><span>Server ${n+1}: ${Math.min(g.max,g.playing-n*g.max)} of ${g.max} players</span><button class="btn" data-launch>Join</button></div>`).join('');
   return `<div class="detail">${thumb(g)}<div><h1>${esc(g.title)}</h1>By <a href="#profile">${esc(g.creator)}</a>
-   <a class="rbx-btn-primary-lg" href="${play}">Play</a>
-   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. Play needs the launcher installed.</div></div></div>
+   <button class="rbx-btn-primary-lg" data-launch>Play</button>
+   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. Game launching is not connected in this preview.</div></div></div>
    <p>${["About","Servers"].map(t=>`<button class="tab ${t===sub?'on':''}" data-sub="${t}">${t}</button>`).join('')}</p>
    ${sub==="Servers" ? servers : `<div class="card"><p>${esc(g.desc)}</p><hr color="#E3E3E3"><div class="stats">${[["Playing",g.playing],["Created",g.created],["Updated",g.updated],["Max Players",g.max],["Genre",g.genre]].map(([k,v])=>`<div><div class="muted">${k}</div>${v}</div>`).join('')}</div></div>`}`;
 }
@@ -191,12 +245,14 @@ function avatarView(){
 const paths = ["M2 9l7-7 7 7M4 8v8h10V8","M9 9a3 3 0 100-6 3 3 0 000 6zM3 16c0-7 12-7 12 0","M2 4h14v10H2zM2 4l7 6 7-6","M6 8a3 3 0 100-5M1 15c0-6 10-6 10 0M12 4a3 3 0 010 5M13 11c3 0 4 2 4 4","M6 2h6v5H6zM4 8h10v8H4z","M3 6h12v10H3zM6 6V3h6v3","M2 6h12l-3-3M16 12H4l3 3","M2 2h6v6H2zM10 2h6v6h-6zM6 10h6v6H6z","M3 2h12v14H3zM6 6h6M6 9h6M6 12h4"];
 const links = ["Home","Profile","Messages","Friends","Avatar","Inventory","Trade","Groups","Blog"];
 function render(){
-  const page = location.hash.slice(1) || 'games';
+  const page = location.hash.slice(1) || 'home';
   let html;
-  if (page==='games' || page==='home') html = gamesView();
+  if (page==='home') html = homeView();
+  else if (page==='games') html = gamesView();
   else if (page.startsWith('game-')) html = detailView(Number(page.slice(5)));
   else if (page==='catalog') html = catalogView();
   else if (page==='avatar' || page==='inventory') html = avatarView();
+  else if (page==='about') html = aboutView();
   else {
     const title = [...links,"Develop","Forum"].find(l=>l.toLowerCase()===page) || "Page not found";
     html = `<h1>${title}</h1><div class="card">This page is not built yet.</div>`;
@@ -215,6 +271,8 @@ document.addEventListener('click', e => {
   if (b.id==='bux') $('#shop').showModal();
   if (b.id==='gear') state.theme2016 = !state.theme2016;
   if ('close' in d) $('#shop').close();
+  if ('closeLauncher' in d) $('#launcher').close();
+  if (d.launch!==undefined) $('#launcher').showModal();
   if (d.add) { state.bux += Number(d.add); $('#shop').close(); }
   if (d.act==='bux') $('#shop').showModal();
   if (d.act==='theme') state.theme2016 = !state.theme2016;
