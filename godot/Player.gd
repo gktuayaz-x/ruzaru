@@ -1,6 +1,7 @@
 extends KinematicBody
 
 export var move_speed = 7.0
+export var turn_speed = 4.0
 export var jump_speed = 8.5
 export var gravity = 22.0
 export var mouse_sensitivity = 0.003
@@ -24,7 +25,8 @@ func _physics_process(delta):
 		local_input = local_input.normalized()
 		var basis = camera_pivot.global_transform.basis
 		direction = (basis.x * local_input.x - basis.z * local_input.y).normalized()
-		rotation.y = atan2(-direction.x, -direction.z)
+		var target_yaw = atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, target_yaw, min(turn_speed * delta, 1.0))
 
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
