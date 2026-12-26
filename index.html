@@ -75,6 +75,36 @@ dialog{border:1px solid var(--line);border-radius:3px}
 .launcher-dialog{max-width:420px;padding:22px}
 .launcher-dialog h2{margin-bottom:8px}
 .launcher-dialog p{color:#626262}
+.nav-actions{display:flex;align-items:center;margin-left:auto}
+.nav-actions button,.nav-actions a{white-space:nowrap}
+.bell{position:relative}
+.bell[data-count]:after{content:attr(data-count);position:absolute;top:3px;right:3px;min-width:14px;height:14px;padding:0 3px;border-radius:8px;background:#e2231a;color:#fff;font-size:10px;line-height:14px;text-align:center}
+.account-link{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.account-dialog,.notifications-dialog{width:min(420px,calc(100vw - 28px));padding:0}
+.account-dialog .dialog-head,.notifications-dialog .dialog-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.account-dialog .dialog-head h2,.notifications-dialog .dialog-head h2{font-size:20px;font-weight:600}
+.dialog-close{border:0;background:none;color:#777;font-size:20px;cursor:pointer}
+.auth-tabs{display:flex;border-bottom:1px solid var(--line)}
+.auth-tabs button{flex:1;padding:10px;border:0;border-bottom:3px solid transparent;background:#fff;color:#555;font-weight:600;cursor:pointer}
+.auth-tabs button.on{border-bottom-color:var(--bright);color:#111}
+.auth-body{padding:16px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-weight:600}
+.field input{height:38px;padding:8px 10px;border:1px solid #bfc6cc;border-radius:3px}
+.auth-submit{width:100%;height:38px;border:1px solid #078f42;border-radius:3px;background:#02b757;color:#fff;font-weight:600;cursor:pointer}
+.auth-message{min-height:18px;margin:10px 0 0;color:#a52a2a;font-size:13px}
+.notification-list{max-height:360px;overflow:auto}
+.notification-item{display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #efefef}
+.notification-mark{width:8px;height:8px;flex:none;margin-top:6px;border-radius:50%;background:#00a2ff}
+.notification-item.read .notification-mark{background:#bbb}
+.notification-item strong{display:block;font-size:14px}
+.notification-item p{margin:2px 0;color:#777;font-size:13px}
+.profile-card{display:grid;grid-template-columns:140px 1fr;gap:18px;margin-top:16px;padding:16px}
+.profile-avatar{display:grid;place-items:center;width:140px;height:140px;border:1px solid var(--line);border-radius:50%;background:linear-gradient(#f2c64d 0 24%,#00a2ff 24% 78%,#27272a 78%)}
+.profile-avatar span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#f5cd2f;font-size:24px;font-weight:600}
+.profile-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.profile-meta span{padding:7px 10px;border:1px solid var(--line);background:#f7f7f7}
+.empty-state{padding:32px 16px;text-align:center;color:#777}
 @media(max-width:700px){.home-hero{margin:14px 0;padding:24px}.home-hero:after{right:-8%;top:5px;font-size:210px}.hero-actions a{flex:1;text-align:center}}
 </style>
 </head>
@@ -84,9 +114,12 @@ dialog{border:1px solid var(--line);border-radius:3px}
   <a href="#home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" height="24" role="img" aria-label="Ruzaru" style="display:block"><path d="M0 0H64L86 22V86H0Z" fill="#F28C28"/><path transform="translate(18 9)" d="M0 0H38L50 12V32L41 40L52 70H34L25 45H16V70H0ZM16 15V31H34V15Z" fill="#fff" fill-rule="evenodd"/></svg></a>
   <a href="#home">Home</a><a href="#games">Games</a><a href="#catalog">Catalog</a><a href="#about">About</a>
   <input id="search" type="search" maxlength="50" placeholder="Search" aria-label="Search games or catalog">
-  <button id="bux" title="Get Bux"></button>
-  <button id="gear" title="Switch 2015/2016 theme" aria-label="Settings">Settings</button>
-  <a href="#profile">Guest</a>
+  <div class="nav-actions">
+    <button id="bux" title="Get Bux"></button>
+    <button id="notifications" class="bell" title="Notifications" aria-label="Notifications">Notifications</button>
+    <button id="gear" title="Switch 2015/2016 theme" aria-label="Settings">Settings</button>
+    <button id="account" class="account-link">Log In</button>
+  </div>
 </header>
 <div class="wrap"><nav class="side" id="side"></nav><main id="app"></main></div>
 <dialog id="shop">
@@ -98,6 +131,20 @@ dialog{border:1px solid var(--line);border-radius:3px}
   <h2>Ruzaru launcher</h2>
   <p>Game launching is not connected in this website preview yet. The game browser and avatar tools are demo features.</p>
   <button class="btn" data-close-launcher>Got it</button>
+</dialog>
+<dialog id="account-dialog" class="account-dialog">
+  <div class="dialog-head"><h2 id="account-dialog-title">Log in to Ruzaru</h2><button class="dialog-close" data-close-account aria-label="Close">×</button></div>
+  <div class="auth-tabs"><button class="on" data-auth-mode="login">Log In</button><button data-auth-mode="signup">Sign Up</button></div>
+  <form class="auth-body" id="auth-form">
+    <div class="field"><label for="auth-username">Username</label><input id="auth-username" name="username" autocomplete="username" maxlength="20" required></div>
+    <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="4" required></div>
+    <button class="auth-submit" type="submit">Log In</button>
+    <p class="auth-message" id="auth-message"></p>
+  </form>
+</dialog>
+<dialog id="notifications-dialog" class="notifications-dialog">
+  <div class="dialog-head"><h2>Notifications</h2><button class="dialog-close" data-close-notifications aria-label="Close">×</button></div>
+  <div class="notification-list" id="notification-list"></div>
 </dialog>
 <script>
 const NAME = "Ruzaru";
@@ -133,10 +180,10 @@ const items = [
 ].map(([id,name,type,price,color]) => ({id,name,type,price,color}));
 
 /* ---------- State (saved in this browser only; the server must own it in production) ---------- */
-let state = {bux:250, owned:[], worn:[], theme2016:false};
+let state = {bux:250, owned:[], worn:[], theme2016:false, signedIn:false, username:"", notificationsRead:false};
 try { Object.assign(state, JSON.parse(localStorage.getItem('revival')) || {}); } catch {}
 const save = () => { try { localStorage.setItem('revival', JSON.stringify(state)); } catch {} };
-let query = "", tab = "All";
+let query = "", tab = "All", authMode = "login";
 
 /* ---------- Views ---------- */
 // Original block-world art: each block is x,y,width,height,colour
@@ -241,6 +288,51 @@ function avatarView(){
    <h2>Inventory</h2><div class="grid">${mine.map(i=>`<div class="card">${swatch(i)}<button class="btn" data-wear="${i.id}">${state.worn.includes(i.id)?'Remove':'Wear'}</button></div>`).join('')||'<p>You own nothing yet. <a href="#catalog">Browse the Catalog</a>.</p>'}</div>`;
 }
 
+function profileView(){
+  const name = state.signedIn ? state.username : "Guest";
+  const initial = name === "Guest" ? "G" : name.slice(0,1).toUpperCase();
+  return `<h1>${esc(name)}</h1>
+    <div class="card profile-card">
+      <div class="profile-avatar"><span>${esc(initial)}</span></div>
+      <div>
+        <h2>${esc(name)}</h2>
+        <p class="muted">${state.signedIn ? "Ruzaru member" : "Browse Ruzaru as a guest"}</p>
+        <div class="profile-meta"><span>◈ ${state.bux.toLocaleString()} Bux</span><span>${state.owned.length} owned items</span><span>Member profile</span></div>
+        ${state.signedIn ? '<button class="btn" data-signout style="margin-top:12px">Log Out</button>' : '<button class="btn" data-login style="margin-top:12px">Log In</button>'}
+      </div>
+    </div>`;
+}
+
+function notificationView(){
+  const items = [
+    ["Welcome to Ruzaru","Your community account is ready."],
+    ["Catalog update","New demo items are available to browse."],
+    ["Game spotlight","Popular places are now listed on the home page."]
+  ];
+  $('#notification-list').innerHTML = items.map(([title,body],index)=>`
+    <div class="notification-item ${state.notificationsRead?'read':''}">
+      <span class="notification-mark"></span>
+      <div><strong>${esc(title)}</strong><p>${esc(body)}</p></div>
+    </div>`).join('');
+  state.notificationsRead=true;
+  save();
+  updateNotificationBadge();
+}
+
+function communityView(title){
+  const copy = {
+    Messages:["No conversations yet","Start by visiting a member profile or a game page."],
+    Friends:["Your friend list is empty","Connect with Ruzaru members and add them here."],
+    Trade:["No trade offers","Catalog items you own will appear as tradeable here."],
+    Groups:["Explore groups","Community groups are not connected in this preview."],
+    Blog:["Ruzaru News","There are no published news posts yet."],
+    Develop:["Create on Ruzaru","Creator tools require a connected game service."],
+    Forum:["Community Forum","Forum threads are not connected in this preview."]
+  };
+  const [heading,body] = copy[title] || ["Coming soon","This section is not connected yet."];
+  return `<h1>${esc(title)}</h1><div class="card empty-state"><h2>${esc(heading)}</h2><p>${esc(body)}</p></div>`;
+}
+
 /* ---------- Router and events ---------- */
 const paths = ["M2 9l7-7 7 7M4 8v8h10V8","M9 9a3 3 0 100-6 3 3 0 000 6zM3 16c0-7 12-7 12 0","M2 4h14v10H2zM2 4l7 6 7-6","M6 8a3 3 0 100-5M1 15c0-6 10-6 10 0M12 4a3 3 0 010 5M13 11c3 0 4 2 4 4","M6 2h6v5H6zM4 8h10v8H4z","M3 6h12v10H3zM6 6V3h6v3","M2 6h12l-3-3M16 12H4l3 3","M2 2h6v6H2zM10 2h6v6h-6zM6 10h6v6H6z","M3 2h12v14H3zM6 6h6M6 9h6M6 12h4"];
 const links = ["Home","Profile","Messages","Friends","Avatar","Inventory","Trade","Groups","Blog"];
@@ -253,16 +345,27 @@ function render(){
   else if (page==='catalog') html = catalogView();
   else if (page==='avatar' || page==='inventory') html = avatarView();
   else if (page==='about') html = aboutView();
+  else if (page==='profile') html = profileView();
   else {
     const title = [...links,"Develop","Forum"].find(l=>l.toLowerCase()===page) || "Page not found";
-    html = `<h1>${title}</h1><div class="card">This page is not built yet.</div>`;
+    html = title === "Page not found"
+      ? `<h1>Page not found</h1><div class="card empty-state"><p>The requested Ruzaru page does not exist.</p><a class="btn" href="#home">Return home</a></div>`
+      : communityView(title);
   }
   $('#app').innerHTML = html;
-  $('#side').innerHTML = `<a class="me" href="#profile">Guest</a>` + links.map((l,n)=>`<a class="${l.toLowerCase()===page?'on':''}" href="#${l.toLowerCase()}"><svg viewBox="0 0 18 18"><path d="${paths[n]}"/></svg>${l}</a>`).join('')
+  $('#side').innerHTML = `<a class="me" href="#profile">${esc(state.signedIn ? state.username : "Guest")}</a>` + links.map((l,n)=>`<a class="${l.toLowerCase()===page?'on':''}" href="#${l.toLowerCase()}"><svg viewBox="0 0 18 18"><path d="${paths[n]}"/></svg>${l}</a>`).join('')
     + `<hr color="#E3E3E3">` + ["Games","Catalog","Develop","Forum"].map(l=>`<a class="${l.toLowerCase()===page?'on':''}" href="#${l.toLowerCase()}">${l}</a>`).join('')
     + `<hr color="#E3E3E3"><button data-act="bux">Get Bux</button><button data-act="theme">Switch theme</button>`;
   $('#bux').textContent = `◈ ${state.bux.toLocaleString()} Bux`;
+  $('#account').textContent = state.signedIn ? state.username : "Log In";
   document.body.classList.toggle('t2016', state.theme2016);
+  updateNotificationBadge();
+}
+
+function updateNotificationBadge(){
+  const button = $('#notifications');
+  if (state.notificationsRead) button.removeAttribute('data-count');
+  else button.setAttribute('data-count','3');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -270,9 +373,25 @@ document.addEventListener('click', e => {
   if (b.id==='menu') document.body.classList.toggle('closed');
   if (b.id==='bux') $('#shop').showModal();
   if (b.id==='gear') state.theme2016 = !state.theme2016;
+  if (b.id==='account' || d.login!==undefined) $('#account-dialog').showModal();
+  if (b.id==='notifications') { notificationView(); $('#notifications-dialog').showModal(); }
   if ('close' in d) $('#shop').close();
   if ('closeLauncher' in d) $('#launcher').close();
+  if ('closeAccount' in d) $('#account-dialog').close();
+  if ('closeNotifications' in d) $('#notifications-dialog').close();
   if (d.launch!==undefined) $('#launcher').showModal();
+  if (d.authMode) {
+    authMode = d.authMode;
+    document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('on',x.dataset.authMode===authMode));
+    $('#account-dialog-title').textContent = authMode==='signup' ? 'Create a Ruzaru account' : 'Log in to Ruzaru';
+    $('.auth-submit').textContent = authMode==='signup' ? 'Sign Up' : 'Log In';
+    $('#auth-password').autocomplete = authMode==='signup' ? 'new-password' : 'current-password';
+    $('#auth-message').textContent='';
+  }
+  if (d.signout!==undefined) {
+    state.signedIn=false;
+    state.username='';
+  }
   if (d.add) { state.bux += Number(d.add); $('#shop').close(); }
   if (d.act==='bux') $('#shop').showModal();
   if (d.act==='theme') state.theme2016 = !state.theme2016;
@@ -291,6 +410,23 @@ document.addEventListener('click', e => {
     if (!worn) state.worn.push(i.id);
   }
   save(); render();
+});
+$('#auth-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const username = $('#auth-username').value.trim();
+  const password = $('#auth-password').value;
+  if (!username || password.length < 4) {
+    $('#auth-message').textContent = 'Enter a username and a password of at least 4 characters.';
+    return;
+  }
+  state.signedIn=true;
+  state.username=username;
+  save();
+  $('#auth-message').textContent='';
+  $('#auth-form').reset();
+  $('#account-dialog').close();
+  location.hash='profile';
+  render();
 });
 $('#search').addEventListener('input', e => {
   query = e.target.value.trim();
