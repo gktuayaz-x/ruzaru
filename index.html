@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruzaru</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 86 86%22><path d=%22M0 0H64L86 22V86H0Z%22 fill=%22%23F28C28%22/><path transform=%22translate(18 9)%22 d=%22M0 0H38L50 12V32L41 40L52 70H34L25 45H16V70H0ZM16 15V31H34V15Z%22 fill=%22%23fff%22 fill-rule=%22evenodd%22/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0074BD;--bright:#00A2FF;--green:#02B757;--red:#E2231A;--text:#343434;--line:#E3E3E3;--nav:#0074BD}
+body.t2016{--nav:#232527}
+*{box-sizing:border-box}
+body{margin:0;background:#F2F2F2;color:var(--text);font:400 14px/1.35 "Source Sans 3","Helvetica Neue",Arial,sans-serif}
+a{color:var(--blue);text-decoration:none;cursor:pointer}a:hover{text-decoration:underline}
+h1{font:300 32px/1.2 "Source Sans 3",Arial;margin:16px 0 8px}h2{font-weight:300;font-size:22px;margin:0}
+button,input{font:inherit}:focus-visible{outline:2px solid #F5CD2F}
+.nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;min-height:40px;padding:0 10px;background:var(--nav);color:#fff;flex-wrap:wrap}
+.nav a,.nav button{color:#fff;background:none;border:0;cursor:pointer;font-weight:600;font-size:15px;padding:9px 10px}
+.nav a:hover,.nav button:hover{background:#ffffff26;text-decoration:none}
+.logo{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;background:#fff;color:#232527;transform:rotate(14deg)}
+.nav input{flex:1;min-width:120px;height:28px;margin:0 12px;padding:0 8px;border:1px solid #B8B8B8;border-radius:3px}
+.wrap{display:flex;align-items:stretch;min-height:calc(100vh - 40px)}
+.side{width:172px;flex:none;background:#fff;border-right:1px solid var(--line);padding:6px 0}
+.side a{display:flex;align-items:center;gap:9px;padding:6px 12px;color:var(--text);font-size:15px}
+.side a:hover,.side a.on{color:var(--bright);text-decoration:none}
+.side svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.side .me{border-bottom:1px solid var(--line);margin:0 10px 6px;padding:6px 2px 10px;font-weight:600}
+.closed .side{display:none}
+main{flex:1;min-width:0;max-width:994px;margin:0 auto;padding:0 12px 40px}
+.head{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:3px;padding:8px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.row .game-card{width:154px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:8px}
+.game-card{display:block;color:var(--text);padding:5px}
+.game-card:hover{box-shadow:0 1px 6px #19191940;text-decoration:none}
+.thumb{display:block;width:100%;aspect-ratio:16/10}div.thumb{display:grid;place-items:center;color:#fff}
+.title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.muted{color:#757575;font-size:12px}
+.ratio{height:4px;background:var(--red);margin-top:4px}.ratio i{display:block;height:100%;background:var(--green)}
+.rbx-btn-primary-lg,.btn{border:1px solid var(--blue);background:var(--bright);color:#fff;border-radius:3px;font-weight:600;cursor:pointer;padding:3px 12px}
+.rbx-btn-primary-lg{display:block;text-align:center;padding:9px;margin:14px 0;font-size:26px;background:var(--green);border-color:var(--green)}
+.rbx-btn-primary-lg:hover{background:#3FC679;text-decoration:none}
+.btn[disabled]{background:#bbb;border-color:#aaa;cursor:default}
+.tab{background:#fff;border:1px solid var(--line);margin-left:-1px;padding:5px 14px;cursor:pointer}
+.tab.on{box-shadow:inset 0 -3px var(--bright);font-weight:600}
+.detail{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-top:16px;background:#fff;padding:12px;border:1px solid var(--line)}
+.stats{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;text-align:center;margin-top:8px}
+.line{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.shop{display:grid;grid-template-columns:140px 1fr;gap:12px}.shop .tab{display:block;width:100%;text-align:left;margin-top:-1px}
+.price{color:#02A04C;font-weight:600}
+.avatar{width:120px;height:170px;margin:auto;position:relative}.avatar div{position:absolute;border:1px solid #0003}
+dialog{border:1px solid var(--line);border-radius:3px}
+@media(max-width:700px){.side{width:130px}.detail{grid-template-columns:1fr}.shop{grid-template-columns:90px 1fr}}
+.shot{display:block;position:relative;align-self:start}.shot .thumb{display:block}.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.side button{display:block;width:100%;text-align:left;padding:6px 12px;border:0;background:none;color:var(--text);font-size:15px;cursor:pointer}.side button:hover{color:var(--bright)}
+</style>
+</head>
+<body>
+<header class="nav">
+  <button id="menu" aria-label="Toggle sidebar">☰</button>
+  <a href="#games"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 86" height="24" role="img" aria-label="Ruzaru" style="display:block"><path d="M0 0H64L86 22V86H0Z" fill="#F28C28"/><path transform="translate(18 9)" d="M0 0H38L50 12V32L41 40L52 70H34L25 45H16V70H0ZM16 15V31H34V15Z" fill="#fff" fill-rule="evenodd"/></svg></a>
+  <a href="#games">Games</a><a href="#catalog">Catalog</a><a href="#develop">Develop</a><a href="#forum">Forum</a>
+  <input id="search" type="search" maxlength="50" placeholder="Search" aria-label="Search games or catalog">
+  <button id="bux" title="Get Bux"></button>
+  <button id="gear" title="Switch 2015/2016 theme" aria-label="Settings">Settings</button>
+  <a href="#profile">Guest</a>
+</header>
+<div class="wrap"><nav class="side" id="side"></nav><main id="app"></main></div>
+<dialog id="shop">
+  <h2>Get Bux</h2><p class="muted">Pretend currency. No real payment is taken.</p>
+  <button class="btn" data-add="100">+100</button> <button class="btn" data-add="500">+500</button> <button class="btn" data-add="1000">+1,000</button>
+  <button class="tab" data-close>Close</button>
+</dialog>
+<script>
+const NAME = "Ruzaru";
+const $ = s => document.querySelector(s);
+// Escape every string before it goes into innerHTML
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Mock data (creators, stats and art are invented) ---------- */
+// [id, title, creator, playing, % likes, genre, max players, featured, classic]
+const games = [
+ [101,"Natural Disaster Survival","BlockSmith",842,91,"Adventure",30,1,1],
+ [102,"Work at a Pizza Place","DoughBuilder",1204,93,"Town",12,1,1],
+ [103,"Sword Fight on the Heights IV","Tower_Tim",388,84,"Fighting",20,0,1],
+ [104,"Doomspire Brickbattle","BrickBaron",256,88,"Fighting",24,1,1],
+ [105,"Crossroads","OldSchoolOzzy",142,90,"Fighting",16,0,1],
+ [106,"Ultimate Paintball","PaintPete",197,79,"FPS",18,0,0],
+ [107,"Lumber Yard Tycoon","SawdustSam",530,86,"Tycoon",6,1,0],
+ [108,"Speed Run Tower","JumpJules",671,82,"Obby",20,0,0],
+ [109,"Hide and Seek Manor","Nook",88,76,"Horror",14,0,0],
+ [110,"Ride a Cart to the End","RailRita",319,72,"Adventure",10,0,0],
+ [111,"Zombie Outpost","Grim_Gus",402,80,"Horror",15,1,0],
+ [112,"Build a Raft and Sail","TidalTess",265,87,"Building",12,0,0],
+ [113,"Happy Home Village","MapleMo",913,89,"Town",25,0,0]
+].map(([id,title,creator,playing,likes,genre,max,featured,classic]) =>
+ ({id,title,creator,playing,likes,genre,max,featured,classic,created:"3/14/2015",updated:"8/2/2016",
+   desc:`A ${genre.toLowerCase()} place by ${creator}. Join a server with up to ${max} players.`}));
+
+// [id, name, type, price, colour]
+const items = [
+ [1,"Red Ball Cap","Hat",50,"#c4281c"],[2,"Gold Crown","Hat",900,"#e8b50e"],[3,"Traffic Cone","Hat",120,"#e8741c"],
+ [4,"Blue Hoodie","Shirt",75,"#0d69ac"],[5,"Striped Tee","Shirt",40,"#287f47"],[6,"Black Jeans","Pants",60,"#27272a"],
+ [7,"Khaki Shorts","Pants",35,"#b9a178"],[8,"Foam Sword","Gear",250,"#8a8f98"],[9,"Rocket Toy","Gear",400,"#6b327c"]
+].map(([id,name,type,price,color]) => ({id,name,type,price,color}));
+
+/* ---------- State (saved in this browser only; the server must own it in production) ---------- */
+let state = {bux:250, owned:[], worn:[], theme2016:false};
+try { Object.assign(state, JSON.parse(localStorage.getItem('revival')) || {}); } catch {}
+const save = () => { try { localStorage.setItem('revival', JSON.stringify(state)); } catch {} };
+let query = "", tab = "All";
+
+/* ---------- Views ---------- */
+// Original block-world art: each block is x,y,width,height,colour
+const art = {
+101:["#7d8a99","20,62,34,34,a3a2a5 58,44,30,52,c4281c 150,70,26,26,f5cd30 112,10,16,16,635f62"],
+102:["#8fd0f5","35,45,90,50,d9b38c 35,32,90,13,c4281c 55,65,18,30,624732 92,58,22,16,9fd8ff 145,75,30,20,f5cd30"],
+103:["#f0a25c","70,30,55,66,a3a2a5 78,14,39,16,c4281c 30,50,6,46,e8e8e8 22,78,22,5,624732 160,50,6,46,e8e8e8"],
+104:["#9bd3f7","18,36,42,60,c4281c 140,36,42,60,0d69ac 74,78,18,18,f5cd30 100,62,18,18,4b974b"],
+105:["#9bd3f7","8,82,184,14,635f62 88,20,22,76,635f62 30,52,28,30,a05f35 140,52,28,30,287f47"],
+106:["#b7c7d6","20,58,40,38,4b974b 80,70,40,26,0d69ac 140,44,36,52,6b327c 66,34,10,10,f5cd30"],
+107:["#a9dcf5","25,74,90,11,a05f35 35,60,90,11,8a4f2a 140,34,14,62,624732 126,14,42,26,287f47"],
+108:["#1f2a5c","12,82,30,12,c4281c 56,66,30,12,f5cd30 100,48,30,12,4b974b 144,28,36,12,00a2ff"],
+109:["#2c2540","55,38,85,58,635f62 72,18,50,20,3b2a4a 72,52,14,16,f5cd30 110,52,14,16,f5cd30"],
+110:["#8fd0f5","10,84,180,8,624732 62,52,56,24,c4281c 68,76,12,10,27272a 100,76,12,10,27272a"],
+111:["#4a5a3a","30,48,24,48,789082 36,30,13,16,9fb89a 120,56,22,40,789082 125,40,13,14,9fb89a"],
+112:["#6fc3ee","0,78,200,18,0d69ac 45,68,105,12,a05f35 92,18,7,50,624732 99,22,38,28,f2f3f3"],
+113:["#bfe6ff","18,56,45,40,f2a0a0 18,44,45,12,c4281c 90,46,48,50,f5e08a 90,34,48,12,0d69ac 160,62,20,20,287f47"]};
+const block = b => { const [x,y,w,h,c]=b.split(',').map((v,i)=>i<4?+v:'#'+v), d=9;
+ return `<path d="M${x} ${y}l${d} -${d}h${w}l-${d} ${d}z" fill="${c}"/><path d="M${x} ${y}l${d} -${d}h${w}l-${d} ${d}z" fill="#fff" opacity=".3"/><path d="M${x+w} ${y}l${d} -${d}v${h}l-${d} ${d}z" fill="${c}"/><path d="M${x+w} ${y}l${d} -${d}v${h}l-${d} ${d}z" opacity=".3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`; };
+// Put your own images in thumbnails/<placeId>.png; the drawn art shows if none exists
+const thumb = g => `<span class="shot">${art2(g)}<img src="thumbnails/${g.id}.png" alt="" onerror="this.remove()"></span>`;
+const art2 = g => { const [sky,list]=art[g.id]; return `<svg class="thumb" viewBox="0 0 200 125" role="img" aria-label="${esc(g.title)}"><rect width="200" height="125" fill="${sky}"/><path d="M0 96h200v29H0z" fill="#5b9a4c"/><path d="M0 96h200v4H0z" fill="#79b866"/>${list.split(' ').map(block).join('')}</svg>`; };
+const gameCard = g => `<a class="card game-card" href="#game-${g.id}">${thumb(g)}
+ <div class="title" title="${esc(g.title)}">${esc(g.title)}</div>
+ <div class="muted">${g.playing.toLocaleString()} Playing<br>By ${esc(g.creator)}</div>
+ <div class="ratio" title="${g.likes}% liked"><i style="width:${g.likes}%"></i></div></a>`;
+const tabs = list => `<p>${list.map(t=>`<button class="tab ${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('')}</p>`;
+const match = s => s.toLowerCase().includes(query.toLowerCase());
+
+const rows = {
+ "Popular": () => [...games].sort((a,b)=>b.playing-a.playing).slice(0,8),
+ "Top Rated": () => [...games].sort((a,b)=>b.likes-a.likes).slice(0,8),
+ "Featured": () => games.filter(g=>g.featured),
+ "Classic Places": () => games.filter(g=>g.classic)
+};
+function gamesView(){
+  const head = `<h1>Games</h1>${tabs(["All",...Object.keys(rows)])}`;
+  if (query) { // search applies within the selected tab
+    const found = (rows[tab] ? rows[tab]() : games).filter(g=>match(g.title+' '+g.creator));
+    return head + (found.length ? `<div class="grid">${found.map(gameCard).join('')}</div>` : `<p>No games match “${esc(query)}”. Try a shorter word or the All tab.</p>`);
+  }
+  if (rows[tab]) return head + `<div class="grid">${rows[tab]().map(gameCard).join('')}</div>`;
+  return head + Object.entries(rows).map(([n,f])=>`<div class="head"><h2>${n}</h2><button class="btn" data-tab="${n}">See All</button></div><div class="row">${f().map(gameCard).join('')}</div>`).join('');
+}
+let sub = "About";
+function detailView(id){
+  const g = games.find(x=>x.id===id);
+  if (!g) return `<h1>Game not found</h1><a href="#games">Back to Games</a>`;
+  const play = `revival-client://launch?placeId=${g.id}`;
+  const servers = Array.from({length:Math.min(4,Math.ceil(g.playing/g.max))},(_,n)=>
+   `<div class="card line"><span>Server ${n+1}: ${Math.min(g.max,g.playing-n*g.max)} of ${g.max} players</span><a class="btn" href="${play}">Join</a></div>`).join('');
+  return `<div class="detail">${thumb(g)}<div><h1>${esc(g.title)}</h1>By <a href="#profile">${esc(g.creator)}</a>
+   <a class="rbx-btn-primary-lg" href="${play}">Play</a>
+   <div class="ratio"><i style="width:${g.likes}%"></i></div><div class="muted">${g.likes}% liked. Play needs the launcher installed.</div></div></div>
+   <p>${["About","Servers"].map(t=>`<button class="tab ${t===sub?'on':''}" data-sub="${t}">${t}</button>`).join('')}</p>
+   ${sub==="Servers" ? servers : `<div class="card"><p>${esc(g.desc)}</p><hr color="#E3E3E3"><div class="stats">${[["Playing",g.playing],["Created",g.created],["Updated",g.updated],["Max Players",g.max],["Genre",g.genre]].map(([k,v])=>`<div><div class="muted">${k}</div>${v}</div>`).join('')}</div></div>`}`;
+}
+const swatch = i => `<div class="thumb" style="background:${i.color}">${i.type}</div><div class="title">${esc(i.name)}</div>`;
+function catalogView(){
+  const list = items.filter(i=>(tab==="All"||i.type===tab) && match(i.name));
+  return `<h1>Catalog</h1><div class="shop"><div>${["All","Hat","Shirt","Pants","Gear"].map(t=>`<button class="tab ${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('')}</div><div class="grid">${list.map(i=>{
+    const has = state.owned.includes(i.id);
+    return `<div class="card">${swatch(i)}<p class="price">◈ ${i.price}</p><button class="btn" data-buy="${i.id}" ${has?'disabled':''}>${has?'Owned':'Buy'}</button></div>`;
+  }).join('') || '<p>No items match your search.</p>'}</div></div>`;
+}
+function avatarView(){
+  const worn = items.filter(i=>state.worn.includes(i.id));
+  const col = (t,d) => worn.find(i=>i.type===t)?.color || d;
+  const part = (x,y,w,h,c) => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c}"></div>`;
+  const mine = items.filter(i=>state.owned.includes(i.id));
+  return `<h1>Avatar</h1><div class="card"><div class="avatar">
+   ${part(42,10,36,34,'#f5cd2f')}${part(30,46,60,62,col('Shirt','#0d69ac'))}${part(6,46,22,60,'#f5cd2f')}${part(92,46,22,60,'#f5cd2f')}
+   ${part(30,110,29,58,col('Pants','#4b974b'))}${part(61,110,29,58,col('Pants','#4b974b'))}
+   ${col('Hat','')?part(36,0,48,14,col('Hat','')):''}${col('Gear','')?part(105,60,10,80,col('Gear','')):''}</div>
+   <p>Equipped: ${worn.map(i=>esc(i.name)).join(', ')||'nothing yet'}</p></div>
+   <h2>Inventory</h2><div class="grid">${mine.map(i=>`<div class="card">${swatch(i)}<button class="btn" data-wear="${i.id}">${state.worn.includes(i.id)?'Remove':'Wear'}</button></div>`).join('')||'<p>You own nothing yet. <a href="#catalog">Browse the Catalog</a>.</p>'}</div>`;
+}
+
+/* ---------- Router and events ---------- */
+const paths = ["M2 9l7-7 7 7M4 8v8h10V8","M9 9a3 3 0 100-6 3 3 0 000 6zM3 16c0-7 12-7 12 0","M2 4h14v10H2zM2 4l7 6 7-6","M6 8a3 3 0 100-5M1 15c0-6 10-6 10 0M12 4a3 3 0 010 5M13 11c3 0 4 2 4 4","M6 2h6v5H6zM4 8h10v8H4z","M3 6h12v10H3zM6 6V3h6v3","M2 6h12l-3-3M16 12H4l3 3","M2 2h6v6H2zM10 2h6v6h-6zM6 10h6v6H6z","M3 2h12v14H3zM6 6h6M6 9h6M6 12h4"];
+const links = ["Home","Profile","Messages","Friends","Avatar","Inventory","Trade","Groups","Blog"];
+function render(){
+  const page = location.hash.slice(1) || 'games';
+  let html;
+  if (page==='games' || page==='home') html = gamesView();
+  else if (page.startsWith('game-')) html = detailView(Number(page.slice(5)));
+  else if (page==='catalog') html = catalogView();
+  else if (page==='avatar' || page==='inventory') html = avatarView();
+  else {
+    const title = [...links,"Develop","Forum"].find(l=>l.toLowerCase()===page) || "Page not found";
+    html = `<h1>${title}</h1><div class="card">This page is not built yet.</div>`;
+  }
+  $('#app').innerHTML = html;
+  $('#side').innerHTML = `<a class="me" href="#profile">Guest</a>` + links.map((l,n)=>`<a class="${l.toLowerCase()===page?'on':''}" href="#${l.toLowerCase()}"><svg viewBox="0 0 18 18"><path d="${paths[n]}"/></svg>${l}</a>`).join('')
+    + `<hr color="#E3E3E3">` + ["Games","Catalog","Develop","Forum"].map(l=>`<a class="${l.toLowerCase()===page?'on':''}" href="#${l.toLowerCase()}">${l}</a>`).join('')
+    + `<hr color="#E3E3E3"><button data-act="bux">Get Bux</button><button data-act="theme">Switch theme</button>`;
+  $('#bux').textContent = `◈ ${state.bux.toLocaleString()} Bux`;
+  document.body.classList.toggle('t2016', state.theme2016);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (b.id==='menu') document.body.classList.toggle('closed');
+  if (b.id==='bux') $('#shop').showModal();
+  if (b.id==='gear') state.theme2016 = !state.theme2016;
+  if ('close' in d) $('#shop').close();
+  if (d.add) { state.bux += Number(d.add); $('#shop').close(); }
+  if (d.act==='bux') $('#shop').showModal();
+  if (d.act==='theme') state.theme2016 = !state.theme2016;
+  if (d.tab) tab = d.tab;
+  if (d.sub) sub = d.sub;
+  if (d.buy) {
+    const i = items.find(x=>x.id===Number(d.buy));
+    if (state.owned.includes(i.id)) return;
+    if (state.bux < i.price) return $('#shop').showModal();
+    state.bux -= i.price; state.owned.push(i.id);
+  }
+  if (d.wear) {
+    const i = items.find(x=>x.id===Number(d.wear));
+    const worn = state.worn.includes(i.id);
+    state.worn = state.worn.filter(id=>items.find(x=>x.id===id).type!==i.type); // one item per type
+    if (!worn) state.worn.push(i.id);
+  }
+  save(); render();
+});
+$('#search').addEventListener('input', e => {
+  query = e.target.value.trim();
+  if (!['#catalog','#games',''].includes(location.hash)) location.hash = 'games';
+  render();
+});
+addEventListener('hashchange', () => { tab="All"; sub="About"; render(); scrollTo(0,0); });
+if (innerWidth < 600) document.body.classList.add('closed');
+render();
+</script>
+</body>
+</html>
