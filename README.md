@@ -4,7 +4,7 @@ Ruzaru is an independent classic-era-inspired project. It includes a static-styl
 
 ## 3D Windows game
 
-Download the Windows x64 or x86 executable from the [Ruzaru 3D release](https://github.com/gktuayaz-x/ruzaru/releases/tag/v0.3.0). Choose x64 on 64-bit Windows, or x86 on 32-bit Windows. Unzip and run the executable; no Node.js or Roblox client is needed. Controls: WASD to move, Space to jump, click to capture the mouse, and Esc to release it.
+Download the Windows x64 or x86 executable from the [Ruzaru 3D release](https://github.com/gktuayaz-x/ruzaru/releases/tag/v0.3.1). Choose x64 on 64-bit Windows, or x86 on 32-bit Windows. Unzip and run the executable; no Node.js or Roblox client is needed. Controls: WASD to move, Space to jump, click to capture the mouse, and Esc to release it.
 
 The Godot 3 project is in `godot/` and uses procedural low-poly/block models, so no external art assets are needed. It targets Godot 3.5.3 with GLES2 for older Windows systems. Open `godot/project.godot` in Godot 3.5.3 and press **F6/F5** to test or export a Windows build.
 
@@ -19,4 +19,16 @@ The 3D game is currently a single-player prototype. The separate Node.js room se
 
 Run `npm test` for the backend checks. The prototype keeps player sessions in memory and clears idle players; game data is lost when the server stops. The server binds to localhost by default and is not exposed to the internet. GitHub Pages can serve the site files, but cannot host this API; public multiplayer requires deploying the backend to a separate server.
 
-The existing Roblox client launcher is separate from this browser prototype and does not connect players to Ruzaru games. Ruzaru is not affiliated with Roblox Corporation.
+## Online accounts and profile avatars
+
+The site uses Supabase Auth and PostgreSQL directly from the browser; it needs no custom API server. Until configured, sign-up and login intentionally stay disabled.
+
+1. Create a Supabase project.
+2. In Supabase **SQL Editor**, run `supabase/schema.sql`. It creates public usernames and avatar colors, protects updates with row-level security, and keeps emails in Supabase Auth rather than the public profile table.
+3. In `supabase-config.js`, set `url` to the Supabase project URL and `anonKey` to the project's **publishable** (or legacy anon) key.
+4. In Supabase **Authentication → URL Configuration**, set the site URL to `https://randiezz.qd.je` and allow that site URL for email confirmation redirects.
+5. Commit and deploy `supabase-config.js` with the public key. Never put a `service_role` or secret key in this website.
+
+Users sign up with email, username, and password. Supabase can require email confirmation. Signed-in users can set a shirt color on their rotatable 3D block avatar; profile links use `#profile/username`. The profile table is publicly readable by design, but contains only username, avatar color, and creation time.
+
+Ruzaru is an independent project and is not affiliated with Roblox Corporation.

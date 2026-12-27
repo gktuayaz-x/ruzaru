@@ -91,6 +91,7 @@ dialog{border:1px solid var(--line);border-radius:3px}
 .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .field label{font-weight:600}
 .field input{height:38px;padding:8px 10px;border:1px solid #bfc6cc;border-radius:3px}
+#auth-username-field[hidden]{display:none}
 .auth-submit{width:100%;height:38px;border:1px solid #078f42;border-radius:3px;background:#02b757;color:#fff;font-weight:600;cursor:pointer}
 .auth-message{min-height:18px;margin:10px 0 0;color:#a52a2a;font-size:13px}
 .notification-list{max-height:360px;overflow:auto}
@@ -104,6 +105,12 @@ dialog{border:1px solid var(--line);border-radius:3px}
 .profile-avatar span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#f5cd2f;font-size:24px;font-weight:600}
 .profile-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .profile-meta span{padding:7px 10px;border:1px solid var(--line);background:#f7f7f7}
+.profile-3d{display:grid;place-items:center;min-height:290px;width:min(100%,300px);overflow:hidden;border:1px solid #353852;border-radius:12px;background:radial-gradient(ellipse at 50% 35%,#383052,#171927 72%)}
+.profile-3d canvas{display:block;width:100%;height:290px;touch-action:none;cursor:grab}
+.profile-3d canvas:active{cursor:grabbing}
+.profile-editor{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.profile-editor input[type=color]{width:44px;height:38px;padding:3px;border:1px solid #343751;border-radius:8px;background:#10121e;cursor:pointer}
+.profile-link{display:inline-block;margin-top:10px;overflow-wrap:anywhere}
 .empty-state{padding:32px 16px;text-align:center;color:#777}
 @media(max-width:700px){.home-hero{margin:14px 0;padding:24px}.home-hero:after{right:-8%;top:5px;font-size:210px}.hero-actions a{flex:1;text-align:center}}
 /* Ruzaru's original dark arcade theme */
@@ -218,16 +225,18 @@ dialog::backdrop{background:#050611bd;backdrop-filter:blur(4px)}
   <div class="dialog-head"><h2 id="account-dialog-title">Log in to Ruzaru</h2><button class="dialog-close" data-close-account aria-label="Close">×</button></div>
   <div class="auth-tabs"><button class="on" data-auth-mode="login">Log In</button><button data-auth-mode="signup">Sign Up</button></div>
   <form class="auth-body" id="auth-form">
-    <div class="field"><label for="auth-username">Username</label><input id="auth-username" name="username" autocomplete="username" maxlength="20" required></div>
-    <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="4" required></div>
+    <div class="field" id="auth-username-field" hidden><label for="auth-username">Username</label><input id="auth-username" name="username" autocomplete="username" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"></div>
+    <div class="field"><label for="auth-email">Email</label><input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+    <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required></div>
     <button class="auth-submit" type="submit">Log In</button>
-    <p class="auth-message" id="auth-message"></p>
+    <p class="auth-message" id="auth-message" aria-live="polite"></p>
   </form>
 </dialog>
 <dialog id="notifications-dialog" class="notifications-dialog">
   <div class="dialog-head"><h2>Notifications</h2><button class="dialog-close" data-close-notifications aria-label="Close">×</button></div>
   <div class="notification-list" id="notification-list"></div>
 </dialog>
+<script src="supabase-config.js"></script>
 <script>
 const NAME = "Ruzaru";
 const $ = s => document.querySelector(s);
@@ -261,11 +270,241 @@ const items = [
  [7,"Khaki Shorts","Pants",35,"#b9a178"],[8,"Foam Sword","Gear",250,"#8a8f98"],[9,"Rocket Toy","Gear",400,"#6b327c"]
 ].map(([id,name,type,price,color]) => ({id,name,type,price,color}));
 
-/* ---------- State (saved in this browser only; the server must own it in production) ---------- */
+/* ---------- State ---------- */
 let state = {bux:250, owned:[], worn:[], theme2016:false, signedIn:false, username:"", notificationsRead:false};
 try { Object.assign(state, JSON.parse(localStorage.getItem('revival')) || {}); } catch {}
+state.signedIn = false;
+state.username = "";
 const save = () => { try { localStorage.setItem('revival', JSON.stringify(state)); } catch {} };
 let query = "", tab = "All", authMode = "login";
+const supabaseConfig = window.RUZARU_SUPABASE_CONFIG || {};
+const supabaseUrl = String(supabaseConfig.url || "").replace(/\/+$/, "");
+const supabaseAnonKey = String(supabaseConfig.anonKey || "");
+const supabaseReady = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(supabaseUrl)
+  && supabaseAnonKey.length > 20;
+const authSessionKey = "ruzaru.auth.session";
+let authSession = null;
+let profile = null;
+const publicProfiles = new Map();
+const profileRequests = new Set();
+const profileErrors = new Map();
+let avatarFrame = 0;
+try { authSession = JSON.parse(localStorage.getItem(authSessionKey) || "null"); } catch { authSession = null; }
+state.signedIn = false;
+state.username = "";
+
+function saveAuthSession(session) {
+  authSession = session;
+  if (session) localStorage.setItem(authSessionKey, JSON.stringify(session));
+  else localStorage.removeItem(authSessionKey);
+}
+
+async function supabaseFetch(path, options = {}) {
+  if (!supabaseReady) throw new Error("Ruzaru accounts are not configured yet.");
+  const headers = {
+    apikey: supabaseAnonKey,
+    Authorization: `Bearer ${options.token || authSession?.access_token || supabaseAnonKey}`,
+    ...(options.body ? {"Content-Type":"application/json"} : {}),
+    ...options.headers
+  };
+  const response = await fetch(`${supabaseUrl}${path}`, {
+    method: options.method || "GET",
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  const text = await response.text();
+  let result = null;
+  if (text) {
+    try { result = JSON.parse(text); }
+    catch { throw new Error("The account service returned an unreadable response."); }
+  }
+  if (!response.ok) {
+    const message = result?.msg || result?.message || result?.error_description || result?.error;
+    throw new Error(message || `Account request failed (${response.status}).`);
+  }
+  return result;
+}
+
+function storeSession(result) {
+  const session = {
+    access_token: result.access_token,
+    refresh_token: result.refresh_token,
+    expires_at: Date.now() + Number(result.expires_in || 3600) * 1000,
+    user: result.user
+  };
+  saveAuthSession(session);
+  return session;
+}
+
+async function refreshSession() {
+  if (!authSession?.refresh_token) throw new Error("Your session expired. Please log in again.");
+  const result = await supabaseFetch("/auth/v1/token?grant_type=refresh_token", {
+    method: "POST",
+    token: supabaseAnonKey,
+    body: {refresh_token:authSession.refresh_token}
+  });
+  return storeSession(result);
+}
+
+async function ensureFreshSession() {
+  if (!authSession) throw new Error("Please log in to continue.");
+  if (authSession.expires_at < Date.now() + 60_000) await refreshSession();
+  return authSession;
+}
+
+async function loadOwnProfile() {
+  await ensureFreshSession();
+  const id = authSession.user?.id;
+  if (!id) throw new Error("Your account session is missing its user ID.");
+  const rows = await supabaseFetch(`/rest/v1/profiles?select=id,username,avatar_shirt&id=eq.${encodeURIComponent(id)}&limit=1`);
+  if (!Array.isArray(rows) || !rows[0]) throw new Error("Your profile was not found. Check the Supabase profile trigger.");
+  profile = rows[0];
+  state.signedIn = true;
+  state.username = profile.username;
+  return profile;
+}
+
+async function restoreAccount() {
+  if (!supabaseReady || !authSession) return;
+  try {
+    await ensureFreshSession();
+    const user = await supabaseFetch("/auth/v1/user");
+    authSession.user = user;
+    saveAuthSession(authSession);
+    await loadOwnProfile();
+  } catch (error) {
+    saveAuthSession(null);
+    profile = null;
+    state.signedIn = false;
+    state.username = "";
+    $("#auth-message").textContent = error.message;
+  }
+  render();
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  document.querySelectorAll("[data-auth-mode]").forEach(button =>
+    button.classList.toggle("on", button.dataset.authMode === mode));
+  const signingUp = mode === "signup";
+  $("#account-dialog-title").textContent = signingUp ? "Create a Ruzaru account" : "Log in to Ruzaru";
+  $(".auth-submit").textContent = signingUp ? "Sign Up" : "Log In";
+  $("#auth-username-field").hidden = !signingUp;
+  $("#auth-username").required = signingUp;
+  $("#auth-password").autocomplete = signingUp ? "new-password" : "current-password";
+  $("#auth-password").minLength = signingUp ? 8 : 1;
+  $("#auth-message").textContent = supabaseReady ? "" : "Account service is not configured. Set the Supabase URL and publishable anon key first.";
+}
+
+async function submitAccountForm(event) {
+  event.preventDefault();
+  const message = $("#auth-message");
+  const submit = $(".auth-submit");
+  if (!supabaseReady) {
+    message.textContent = "Ruzaru accounts are not configured yet. Follow the Supabase setup in README.md.";
+    return;
+  }
+  submit.disabled = true;
+  message.textContent = authMode === "signup" ? "Creating your account…" : "Logging in…";
+  const email = $("#auth-email").value.trim();
+  const password = $("#auth-password").value;
+  try {
+    if (authMode === "signup") {
+      const username = $("#auth-username").value.trim().toLowerCase();
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+        throw new Error("Username must be 3–20 letters, numbers, or underscores.");
+      }
+      const result = await supabaseFetch("/auth/v1/signup", {
+        method:"POST",
+        token:supabaseAnonKey,
+        body:{email,password,data:{username}}
+      });
+      if (result?.access_token) {
+        storeSession(result);
+        await loadOwnProfile();
+        message.textContent = "";
+        $("#auth-form").reset();
+        $("#account-dialog").close();
+        location.hash = "profile";
+        render();
+      } else {
+        message.textContent = "Account created. Check your email to confirm it, then log in.";
+      }
+      return;
+    }
+
+    const result = await supabaseFetch("/auth/v1/token?grant_type=password", {
+      method:"POST",
+      token:supabaseAnonKey,
+      body:{email,password}
+    });
+    storeSession(result);
+    await loadOwnProfile();
+    message.textContent = "";
+    $("#auth-form").reset();
+    $("#account-dialog").close();
+    location.hash = "profile";
+    render();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+async function logout() {
+  if (authSession?.access_token) {
+    await supabaseFetch("/auth/v1/logout", {method:"POST"});
+  }
+  saveAuthSession(null);
+  profile = null;
+  state.signedIn = false;
+  state.username = "";
+  render();
+}
+
+async function saveProfileAvatar() {
+  const color = $("#profile-shirt-color")?.value;
+  if (!profile || !/^#[0-9A-Fa-f]{6}$/.test(color || "")) return;
+  const button = $("#save-profile-avatar");
+  const message = $("#profile-save-message");
+  button.disabled = true;
+  message.textContent = "Saving avatar…";
+  try {
+    await ensureFreshSession();
+    const rows = await supabaseFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(profile.id)}`, {
+      method:"PATCH",
+      body:{avatar_shirt:color},
+      headers:{Prefer:"return=representation"}
+    });
+    if (!Array.isArray(rows) || !rows[0]) throw new Error("Avatar was not saved. Check the profile update policy.");
+    profile = rows[0];
+    drawAvatar($("#profile-avatar-3d"), profile.avatar_shirt);
+    message.textContent = "Avatar saved.";
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    const currentButton = $("#save-profile-avatar");
+    if (currentButton) currentButton.disabled = false;
+  }
+}
+
+async function loadPublicProfile(username) {
+  const normalized = username.toLowerCase();
+  if (!supabaseReady || profileRequests.has(normalized) || publicProfiles.has(normalized)) return;
+  profileRequests.add(normalized);
+  profileErrors.delete(normalized);
+  try {
+    const rows = await supabaseFetch(`/rest/v1/profiles?select=id,username,avatar_shirt&username=eq.${encodeURIComponent(username)}&limit=1`, {token:supabaseAnonKey});
+    publicProfiles.set(normalized, Array.isArray(rows) ? rows[0] || null : null);
+  } catch (error) {
+    profileErrors.set(normalized, error.message);
+  } finally {
+    profileRequests.delete(normalized);
+    const activeName = location.hash.slice(1).split("/").slice(1).join("/");
+    if (activeName.toLowerCase() === normalized) render();
+  }
+}
 
 /* ---------- Views ---------- */
 // Original block-world art: each block is x,y,width,height,colour
@@ -326,13 +565,13 @@ function homeView(){
     <a class="feature-card" href="#avatar"><strong>Your avatar</strong><p>Collect items and make your blocky character your own.</p></a>
     <a class="feature-card" href="#catalog"><strong>Catalog</strong><p>Explore hats, clothes, and gear in the demo catalog.</p></a>
   </section>
-  <p class="project-note">Ruzaru is an independent revival project. This website is an early preview; the browser game is an early local prototype.</p>`;
+  <p class="project-note">Ruzaru is an independent revival project. This website is an early preview; online accounts and saved avatars require Supabase setup.</p>`;
 }
 function aboutView(){
   return `<h1>About Ruzaru</h1>
     <div class="card">
       <p>Ruzaru is a community revival project inspired by the classic Roblox era: player-made places, simple blocky avatars, and the fun of exploring together.</p>
-      <p>This site is an early front-end preview. Its games, player counts, catalog items, and currency are illustrative demo data. Accounts, multiplayer, payments, and the game launcher are not connected.</p>
+      <p>This site is an early front-end preview. Its games, player counts, catalog items, and currency are illustrative demo data. Online accounts require the project's Supabase configuration.</p>
       <p>Ruzaru is an independent project and is not affiliated with Roblox Corporation.</p>
       <a class="btn" href="#games">Explore games</a>
     </div>`;
@@ -370,19 +609,139 @@ function avatarView(){
    <h2>Inventory</h2><div class="grid">${mine.map(i=>`<div class="card">${swatch(i)}<button class="btn" data-wear="${i.id}">${state.worn.includes(i.id)?'Remove':'Wear'}</button></div>`).join('')||'<p>You own nothing yet. <a href="#catalog">Browse the Catalog</a>.</p>'}</div>`;
 }
 
-function profileView(){
-  const name = state.signedIn ? state.username : "Guest";
-  const initial = name === "Guest" ? "G" : name.slice(0,1).toUpperCase();
+function shadeColor(hex, factor){
+  const value = hex.replace("#","");
+  const channels = [0,2,4].map(index => Math.max(0,Math.min(255,Math.round(parseInt(value.slice(index,index+2),16)*factor))));
+  return `rgb(${channels.join(",")})`;
+}
+function avatarFaces(canvas, shirtColor, angle){
+  const parts = [
+    {center:[0,1.35,0],size:[0.9,0.9,0.48],color:shirtColor},
+    {center:[0,2.1,0],size:[0.68,0.68,0.68],color:"#F5C96B"},
+    {center:[-0.64,1.35,0],size:[0.3,0.9,0.38],color:"#F5C96B"},
+    {center:[0.64,1.35,0],size:[0.3,0.9,0.38],color:"#F5C96B"},
+    {center:[-0.23,0.44,0],size:[0.4,0.82,0.42],color:"#34468C"},
+    {center:[0.23,0.44,0],size:[0.4,0.82,0.42],color:"#34468C"},
+    {center:[0,2.49,0],size:[0.78,0.16,0.78],color:"#8B5CF6"}
+  ];
+  const azimuth = 0.58, ca = Math.cos(angle), sa = Math.sin(angle), cv = Math.cos(azimuth), sv = Math.sin(azimuth);
+  const project = point => {
+    const x = point[0]*ca + point[2]*sa;
+    const z = -point[0]*sa + point[2]*ca;
+    return {x:x*cv-z*sv,y:-point[1]+(x*sv+z*cv)*0.34,depth:x*sv+z*cv};
+  };
+  const faceDefs = [
+    {corners:[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],shade:0.88},
+    {corners:[[1,0,0],[1,0,1],[1,1,1],[1,1,0]],shade:0.69},
+    {corners:[[0,1,0],[1,1,0],[1,1,1],[0,1,1]],shade:1.16},
+    {corners:[[0,0,0],[1,0,0],[1,0,1],[0,0,1]],shade:0.56},
+    {corners:[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],shade:0.76},
+    {corners:[[0,0,0],[1,0,0],[1,1,0],[0,1,0]],shade:0.62}
+  ];
+  const faces = [];
+  for (const part of parts){
+    for (const face of faceDefs){
+      const points = face.corners.map(([cx,cy,cz]) => project([
+        part.center[0] + (cx-.5)*part.size[0],
+        part.center[1] + (cy-.5)*part.size[1],
+        part.center[2] + (cz-.5)*part.size[2]
+      ]));
+      faces.push({points,depth:points.reduce((sum,p)=>sum+p.depth,0)/points.length,color:shadeColor(part.color,face.shade)});
+    }
+  }
+  return faces.sort((a,b)=>a.depth-b.depth);
+}
+function drawAvatar(canvas, shirtColor){
+  if (!canvas) return;
+  cancelAnimationFrame(avatarFrame);
+  const context = canvas.getContext("2d");
+  let angle = 0.45, dragging = false, previousX = 0;
+  const renderAvatar = () => {
+    if (!canvas.isConnected) return;
+    const width = canvas.clientWidth || 280, height = canvas.clientHeight || 290;
+    const ratio = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(width*ratio) || canvas.height !== Math.round(height*ratio)){
+      canvas.width = Math.round(width*ratio);
+      canvas.height = Math.round(height*ratio);
+    }
+    context.setTransform(ratio,0,0,ratio,0,0);
+    context.clearRect(0,0,width,height);
+    const gradient = context.createRadialGradient(width*.5,height*.45,12,width*.5,height*.5,width*.58);
+    gradient.addColorStop(0,"#36304f");
+    gradient.addColorStop(1,"#171927");
+    context.fillStyle = gradient;
+    context.fillRect(0,0,width,height);
+    context.fillStyle = "#090b1380";
+    context.beginPath();
+    context.ellipse(width*.5,height*.83,width*.28,12,0,0,Math.PI*2);
+    context.fill();
+    const scale = Math.min(width*.46, height*.35);
+    for (const face of avatarFaces(canvas,shirtColor,angle)){
+      context.beginPath();
+      face.points.forEach((point,index)=>{
+        const x = width*.5 + point.x*scale;
+        const y = height*.78 + point.y*scale;
+        if (index===0) context.moveTo(x,y); else context.lineTo(x,y);
+      });
+      context.closePath();
+      context.fillStyle = face.color;
+      context.fill();
+      context.strokeStyle = "#10121e88";
+      context.lineWidth = 1;
+      context.stroke();
+    }
+    if (!dragging) angle += 0.004;
+    avatarFrame = requestAnimationFrame(renderAvatar);
+  };
+  canvas.onpointerdown = event => {
+    dragging = true;
+    previousX = event.clientX;
+    canvas.setPointerCapture(event.pointerId);
+  };
+  canvas.onpointermove = event => {
+    if (!dragging) return;
+    angle += (event.clientX-previousX)*0.012;
+    previousX = event.clientX;
+  };
+  canvas.onpointerup = () => { dragging = false; };
+  canvas.onpointercancel = () => { dragging = false; };
+  renderAvatar();
+}
+
+function profileCardView(person, owner){
+  const name = person?.username || "Guest";
+  const shirtColor = person?.avatar_shirt || "#2457D6";
+  const profileLink = `${location.origin}${location.pathname}#profile/${encodeURIComponent(name)}`;
   return `<h1>${esc(name)}</h1>
     <div class="card profile-card">
-      <div class="profile-avatar"><span>${esc(initial)}</span></div>
+      <div>
+        <div class="profile-3d"><canvas id="profile-avatar-3d" aria-label="${esc(name)}'s 3D avatar"></canvas></div>
+        <p class="muted">Drag to rotate</p>
+        ${owner ? `<div class="profile-editor"><label for="profile-shirt-color">Shirt color</label><input id="profile-shirt-color" type="color" value="${esc(shirtColor)}"><button id="save-profile-avatar" class="btn" type="button" data-save-profile-avatar>Save avatar</button></div><p id="profile-save-message" class="muted" aria-live="polite"></p>` : ""}
+      </div>
       <div>
         <h2>${esc(name)}</h2>
-        <p class="muted">${state.signedIn ? "Ruzaru member" : "Browse Ruzaru as a guest"}</p>
-        <div class="profile-meta"><span>◈ ${state.bux.toLocaleString()} Bux</span><span>${state.owned.length} owned items</span><span>Member profile</span></div>
-        ${state.signedIn ? '<button class="btn" data-signout style="margin-top:12px">Log Out</button>' : '<button class="btn" data-login style="margin-top:12px">Log In</button>'}
+        <p class="muted">Ruzaru member</p>
+        ${owner ? `<div class="profile-meta"><span>◈ ${state.bux.toLocaleString()} Bux</span><span>${state.owned.length} owned items</span><span>Member profile</span></div><a class="profile-link" href="${esc(profileLink)}">Share profile</a><br><button class="btn" data-signout style="margin-top:12px">Log Out</button>` : ""}
       </div>
     </div>`;
+}
+
+function profileView(username){
+  if (!username){
+    if (!state.signedIn || !profile) return `<h1>Profile</h1><div class="card empty-state"><p>Log in to create your profile and save a 3D avatar.</p><button class="btn" data-login>Log In / Sign Up</button></div>`;
+    return profileCardView(profile,true);
+  }
+  if (state.signedIn && profile?.username.toLowerCase()===username.toLowerCase()) return profileCardView(profile,true);
+  const key = username.toLowerCase();
+  if (!supabaseReady) return `<h1>Profile</h1><div class="card empty-state"><p>Online profiles are unavailable until Supabase is configured.</p></div>`;
+  if (profileRequests.has(key)) return `<h1>${esc(username)}</h1><div class="card empty-state">Loading profile…</div>`;
+  if (profileErrors.has(key)) return `<h1>Profile</h1><div class="card empty-state">${esc(profileErrors.get(key))}</div>`;
+  if (publicProfiles.has(key)){
+    const person = publicProfiles.get(key);
+    return person ? profileCardView(person,false) : `<h1>Profile not found</h1><div class="card empty-state"><p>No Ruzaru profile exists for ${esc(username)}.</p></div>`;
+  }
+  return `<h1>${esc(username)}</h1><div class="card empty-state">Loading profile…</div>`;
 }
 
 function notificationView(){
@@ -419,7 +778,9 @@ function communityView(title){
 const paths = ["M2 9l7-7 7 7M4 8v8h10V8","M9 9a3 3 0 100-6 3 3 0 000 6zM3 16c0-7 12-7 12 0","M2 4h14v10H2zM2 4l7 6 7-6","M6 8a3 3 0 100-5M1 15c0-6 10-6 10 0M12 4a3 3 0 010 5M13 11c3 0 4 2 4 4","M6 2h6v5H6zM4 8h10v8H4z","M3 6h12v10H3zM6 6V3h6v3","M2 6h12l-3-3M16 12H4l3 3","M2 2h6v6H2zM10 2h6v6h-6zM6 10h6v6H6z","M3 2h12v14H3zM6 6h6M6 9h6M6 12h4"];
 const links = ["Home","Profile","Messages","Friends","Avatar","Inventory","Trade","Groups","Blog"];
 function render(){
-  const page = location.hash.slice(1) || 'home';
+  const route = location.hash.slice(1) || 'home';
+  const routeParts = route.split('/');
+  const page = routeParts[0];
   let html;
   if (page==='home') html = homeView();
   else if (page==='games') html = gamesView();
@@ -427,7 +788,7 @@ function render(){
   else if (page==='catalog') html = catalogView();
   else if (page==='avatar' || page==='inventory') html = avatarView();
   else if (page==='about') html = aboutView();
-  else if (page==='profile') html = profileView();
+  else if (page==='profile') html = profileView(routeParts.slice(1).join('/'));
   else {
     const title = [...links,"Develop","Forum"].find(l=>l.toLowerCase()===page) || "Page not found";
     html = title === "Page not found"
@@ -442,6 +803,15 @@ function render(){
   $('#account').textContent = state.signedIn ? state.username : "Log In";
   document.body.classList.toggle('t2016', state.theme2016);
   updateNotificationBadge();
+  if (page==='profile'){
+    const profileName = routeParts.slice(1).join('/');
+    const targetProfile = profileName
+      ? (state.signedIn && profile?.username.toLowerCase()===profileName.toLowerCase()
+        ? profile : publicProfiles.get(profileName.toLowerCase()))
+      : profile;
+    if (targetProfile) drawAvatar($("#profile-avatar-3d"), targetProfile.avatar_shirt);
+    if (profileName) loadPublicProfile(profileName);
+  }
 }
 
 function updateNotificationBadge(){
@@ -449,13 +819,17 @@ function updateNotificationBadge(){
   if (state.notificationsRead) button.removeAttribute('data-count');
   else button.setAttribute('data-count','3');
 }
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (b.id==='menu') document.body.classList.toggle('closed');
   if (b.id==='bux') $('#shop').showModal();
   if (b.id==='gear') state.theme2016 = !state.theme2016;
-  if (b.id==='account' || d.login!==undefined) $('#account-dialog').showModal();
+  if (b.id==='account') {
+    if (state.signedIn) location.hash='profile';
+    else $('#account-dialog').showModal();
+  }
+  if (d.login!==undefined) $('#account-dialog').showModal();
   if (b.id==='notifications') { notificationView(); $('#notifications-dialog').showModal(); }
   if ('close' in d) $('#shop').close();
   if ('closeLauncher' in d) $('#launcher').close();
@@ -463,16 +837,19 @@ document.addEventListener('click', e => {
   if ('closeNotifications' in d) $('#notifications-dialog').close();
   if (d.launch!==undefined) $('#launcher').showModal();
   if (d.authMode) {
-    authMode = d.authMode;
-    document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('on',x.dataset.authMode===authMode));
-    $('#account-dialog-title').textContent = authMode==='signup' ? 'Create a Ruzaru account' : 'Log in to Ruzaru';
-    $('.auth-submit').textContent = authMode==='signup' ? 'Sign Up' : 'Log In';
-    $('#auth-password').autocomplete = authMode==='signup' ? 'new-password' : 'current-password';
-    $('#auth-message').textContent='';
+    setAuthMode(d.authMode);
   }
   if (d.signout!==undefined) {
-    state.signedIn=false;
-    state.username='';
+    try {
+      await logout();
+    } catch (error) {
+      $("#profile-save-message").textContent = error.message;
+    }
+    return;
+  }
+  if (d.saveProfileAvatar!==undefined) {
+    await saveProfileAvatar();
+    return;
   }
   if (d.add) { state.bux += Number(d.add); $('#shop').close(); }
   if (d.act==='bux') $('#shop').showModal();
@@ -493,23 +870,7 @@ document.addEventListener('click', e => {
   }
   save(); render();
 });
-$('#auth-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const username = $('#auth-username').value.trim();
-  const password = $('#auth-password').value;
-  if (!username || password.length < 4) {
-    $('#auth-message').textContent = 'Enter a username and a password of at least 4 characters.';
-    return;
-  }
-  state.signedIn=true;
-  state.username=username;
-  save();
-  $('#auth-message').textContent='';
-  $('#auth-form').reset();
-  $('#account-dialog').close();
-  location.hash='profile';
-  render();
-});
+$('#auth-form').addEventListener('submit', submitAccountForm);
 $('#search').addEventListener('input', e => {
   query = e.target.value.trim();
   if (!['#catalog','#games',''].includes(location.hash)) location.hash = 'games';
@@ -517,7 +878,9 @@ $('#search').addEventListener('input', e => {
 });
 addEventListener('hashchange', () => { tab="All"; sub="About"; render(); scrollTo(0,0); });
 if (innerWidth < 600) document.body.classList.add('closed');
+setAuthMode("login");
 render();
+restoreAccount().catch(error => { $("#auth-message").textContent = error.message; });
 </script>
 </body>
 </html>
